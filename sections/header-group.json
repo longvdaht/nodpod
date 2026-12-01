@@ -65,6 +65,7 @@
       "blocks": {
         "announcement_JNhFjT": {
           "type": "announcement",
+          "disabled": true,
           "settings": {
             "text": "30% off sitewide, auto-applied in cart",
             "link": "",
