@@ -235,14 +235,14 @@
 }
 
 .np-swatch-tabs__grid .pdp-color__label {
-  width: 4.4rem;
-  height: 4.4rem;
+  width: 4.2rem;
+  height: 4.2rem;
   margin: 0 !important;
 }
 
 .np-swatch-tabs__grid .pdp-color__chip {
-  width: 3.2rem;
-  height: 3.2rem;
+  width: 3.0rem;
+  height: 3.0rem;
   border: 1px solid #DCDCDC;
 }
 
@@ -261,13 +261,13 @@
   }
 
   .np-swatch-tabs__grid .pdp-color__label {
-    width: 4.8rem;
-    height: 4.8rem;
+    width: 4.4rem;
+    height: 4.4rem;
   }
 
   .np-swatch-tabs__grid .pdp-color__chip {
-    width: 3.6rem;
-    height: 3.6rem;
+    width: 3.2rem;
+    height: 3.2rem;
   }
 
   .np-swatch-tabs__rail:after {
