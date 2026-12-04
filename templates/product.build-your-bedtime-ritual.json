@@ -63,7 +63,7 @@
             "heading": "Not sure where to start?",
             "text": "",
             "link_label": "Shop now",
-            "link": "shopify://collections/all",
+            "link": "shopify://collections/all-products",
             "overlay": 0,
             "heading_size": "medium"
           }
