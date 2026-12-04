@@ -60,10 +60,10 @@
             "grid_after": 4,
             "image": "shopify://shop_images/not-sure-where-to-start.png",
             "ratio": "16-9",
-            "heading": "Not sure where to start?",
+            "heading": "",
             "text": "",
-            "link_label": "Shop now",
-            "link": "shopify://collections/all-products",
+            "link_label": "",
+            "link": "",
             "overlay": 0,
             "heading_size": "medium"
           }
