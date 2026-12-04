@@ -260,6 +260,14 @@
         "type": "shopify://apps/captain-protection/blocks/app/a7ef2f88-bc96-4a68-ba4e-f042ccbc8beb",
         "disabled": false,
         "settings": {}
+      },
+      "13366695250141212038": {
+        "type": "shopify://apps/presidio/blocks/pre-app-embed/019a8315-4aea-70f4-9b2e-02e46bcfa520",
+        "disabled": false,
+        "settings": {
+          "cart_update_event": "theme:cart:refresh",
+          "cart_dispatch_event": "theme:cart:refresh"
+        }
       }
     },
     "color_schemes": {
