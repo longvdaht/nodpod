@@ -62,8 +62,8 @@
             "ratio": "16-9",
             "heading": "Not sure where to start?",
             "text": "",
-            "link_label": "Take quiz",
-            "link": "shopify://blogs/news/nodpods-holiday-gift-guide",
+            "link_label": "Shop now",
+            "link": "shopify://collections/all",
             "overlay": 0,
             "heading_size": "medium"
           }
