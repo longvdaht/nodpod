@@ -43,7 +43,7 @@
           }
         },
         "presidio_plus_pre_mix_and_match_JMtcGB": {
-          "type": "shopify://apps/presidio-plus/blocks/pre-mix-and-match/019a8315-4aea-70f4-9b2e-02e46bcfa520",
+          "type": "shopify://apps/presidio/blocks/pre-mix-and-match/019a8315-4aea-70f4-9b2e-02e46bcfa520",
           "settings": {
             "padding_top": 10,
             "padding_bottom": 10,
@@ -61,8 +61,8 @@
             "ratio": "16-9",
             "heading": "Not sure where to start?",
             "text": "",
-            "link_label": "Take quiz",
-            "link": "shopify://blogs/news/nodpods-holiday-gift-guide",
+            "link_label": "Shop here",
+            "link": "shopify://collections/all",
             "overlay": 0,
             "heading_size": "medium"
           }
@@ -87,12 +87,12 @@
           "nodpod-silk",
           "nodpod-body"
         ],
-        "new_badge_tag": "",
-        "new_badge_label": "New",
-        "enable_quick_view": true,
         "show_all_products": true,
         "view_more_step": 12,
         "view_more_label": "View More",
+        "new_badge_tag": "",
+        "new_badge_label": "New",
+        "enable_quick_view": true,
         "qv_button_label": "Add to bundle",
         "qv_button_bg": "#f2b6c0",
         "qv_button_text": "#ffffff",

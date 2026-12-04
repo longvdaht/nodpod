@@ -995,6 +995,12 @@
         "padding_top": 60,
         "padding_bottom": 40
       }
+    },
+    "1796346542ab22a4ea": {
+      "type": "apps",
+      "settings": {
+        "include_margins": true
+      }
     }
   },
   "order": [
@@ -1011,6 +1017,7 @@
     "1758516193a0ad4d56",
     "np_header_block_4CX8eM",
     "featured_products_fxVQXV",
-    "related-products"
+    "related-products",
+    "1796346542ab22a4ea"
   ]
 }
