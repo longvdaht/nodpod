@@ -12,21 +12,6 @@
     "np_bundle_builder": {
       "type": "np-bundle-builder",
       "blocks": {
-        "banner_9G9cr6": {
-          "type": "banner",
-          "settings": {
-            "position": "grid",
-            "grid_after": 6,
-            "image": "shopify://shop_images/Blanket-for-your-body.png",
-            "ratio": "16-9",
-            "heading": "The Weighted Blanket\nFor Your BODY®",
-            "text": "Chill more. Stress less. Sleep better.®",
-            "link_label": "",
-            "link": "",
-            "overlay": 0,
-            "heading_size": "large"
-          }
-        },
         "banner_hero": {
           "type": "banner",
           "settings": {
@@ -36,6 +21,22 @@
             "ratio": "16-9",
             "heading": "The Weighted Blanket\nFor Your Eyes®",
             "text": "It's like a hug for your head.",
+            "link_label": "",
+            "link": "",
+            "overlay": 0,
+            "heading_size": "large"
+          }
+        },
+        "banner_9G9cr6": {
+          "type": "banner",
+          "disabled": true,
+          "settings": {
+            "position": "grid",
+            "grid_after": 6,
+            "image": "shopify://shop_images/Blanket-for-your-body.png",
+            "ratio": "16-9",
+            "heading": "The Weighted Blanket\nFor Your BODY®",
+            "text": "Chill more. Stress less. Sleep better.®",
             "link_label": "",
             "link": "",
             "overlay": 0,
@@ -61,16 +62,16 @@
             "ratio": "16-9",
             "heading": "Not sure where to start?",
             "text": "",
-            "link_label": "Shop here",
-            "link": "shopify://collections/all",
+            "link_label": "Take quiz",
+            "link": "shopify://blogs/news/nodpods-holiday-gift-guide",
             "overlay": 0,
             "heading_size": "medium"
           }
         }
       },
       "block_order": [
-        "banner_9G9cr6",
         "banner_hero",
+        "banner_9G9cr6",
         "presidio_plus_pre_mix_and_match_JMtcGB",
         "banner_quiz"
       ],
