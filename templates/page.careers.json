@@ -155,12 +155,44 @@
         "text_color": "#5d5e5d",
         "product_to_add": ""
       }
+    },
+    "rich_text_qqqUcQ": {
+      "type": "rich-text",
+      "blocks": {
+        "heading_YVLGQh": {
+          "type": "heading",
+          "settings": {
+            "heading": "Protect Yourself from Recruitment Fraud",
+            "heading_size": "h1"
+          }
+        },
+        "text_ThwTQj": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Scammers sometimes pose as Nodpod recruiters to get personal information or money from job seekers. Here’s what to expect from our real hiring process:</p><p><strong>We only reach out through official channels:</strong> an @nodpod.com email address, our official Nodpod LinkedIn page, or a Nodpod hiring manager with a verified LinkedIn profile. Messages from personal email accounts (Gmail, Yahoo, etc.) or look-alike domains are not from us.</p><p><strong>We never ask for payment</strong> at any point, including for applications, training, background checks, or equipment.</p><p><strong>We never ask for banking or credit card details</strong> before you’ve received a formal offer and started standard onboarding paperwork.</p><p><strong>We never send checks</strong> or ask you to buy equipment and get paid back later.</p><p><strong>We don’t make job offers by text or messaging apps</strong> without speaking with you first.All of our open roles are listed on this page. If a role isn’t listed here, it isn’t a real Nodpod opening.</p><p><strong>Think a scammer has contacted you?</strong> Don’t reply or share any information. Forward the message to <a href=\"mailto:careers@nodpod.com\" target=\"_blank\"><strong>careers@nodpod.com</strong></a> so we can look into it. You can also report it to the FTC at <a href=\"http://reportfraud.ftc.gov/\" target=\"_blank\">reportfraud.ftc.gov</a>.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading_YVLGQh",
+        "text_ThwTQj"
+      ],
+      "name": "t:sections.rich-text.presets.name",
+      "settings": {
+        "desktop_content_position": "center",
+        "content_alignment": "left",
+        "color_scheme": "",
+        "full_width": true,
+        "padding_top": 40,
+        "padding_bottom": 52
+      }
     }
   },
   "order": [
     "main",
     "np_hero_banner_UHM6pc",
     "np_header_block_b6yrmm",
-    "np_image_with_text_rEHjNn"
+    "np_image_with_text_rEHjNn",
+    "rich_text_qqqUcQ"
   ]
 }
