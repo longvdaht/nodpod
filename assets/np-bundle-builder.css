@@ -1337,3 +1337,202 @@ html.np-qv-open {
   border: 0;
   white-space: nowrap;
 }
+
+/* --------------------------------------------------------------------------
+   Sticky "Add bundle to cart" bar (desktop + mobile)
+   -------------------------------------------------------------------------- */
+
+/* With the bar enabled, the mobile sidebar no longer needs to be Presidio's
+   sticky bottom panel: it sits after the products, and the bar takes over. */
+@media screen and (max-width: 749px) {
+  .np-bundle--sticky-atc pre-mix-and-match .pre-bundle-aside,
+  .np-bundle--sticky-atc pre-mix-and-match.pre-sidebar-custom-styles .pre-bundle-aside {
+    position: static;
+    box-shadow: none;
+  }
+}
+
+.np-sticky-atc {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  background: #fff;
+  border-top: 1px solid var(--np-line, #e6e6e6);
+  box-shadow: 0 -6px 20px rgb(0 0 0 / 8%);
+  transform: translateY(110%);
+  visibility: hidden;
+  transition: transform 0.3s ease, visibility 0s linear 0.3s;
+}
+
+.np-sticky-atc.is-visible {
+  transform: translateY(0);
+  visibility: visible;
+  transition: transform 0.3s ease, visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .np-sticky-atc,
+  .np-sticky-atc.is-visible {
+    transition: none;
+  }
+}
+
+.np-sticky-atc__inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 1700px;
+  margin: 0 auto;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+}
+
+.np-sticky-atc__thumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.np-sticky-atc__thumb {
+  display: block;
+  width: 44px;
+  height: 44px;
+  padding: 3px;
+  object-fit: contain;
+  background: #fff;
+  border: 1px solid var(--np-line, #e6e6e6);
+  border-radius: 6px;
+}
+
+.np-sticky-atc__more {
+  font-family: var(--np-sans);
+  font-size: 12px;
+  color: var(--np-text-soft, #6b6b6b);
+}
+
+.np-sticky-atc__info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  min-width: 0;
+  flex: 1 1 auto;
+  font-family: var(--np-sans);
+  font-size: 13px;
+  color: var(--np-text, #3d3d3d);
+}
+
+.np-sticky-atc__prices {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.np-sticky-atc__compare {
+  color: var(--np-text-soft, #6b6b6b);
+}
+
+.np-sticky-atc__compare[hidden],
+.np-sticky-atc [data-np-sticky-pill][hidden] {
+  display: none;
+}
+
+.np-sticky-atc__total {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.np-sticky-atc__btn {
+  position: relative;
+  flex: 0 0 auto;
+  min-width: 240px;
+  min-height: 44px;
+  padding: 8px 24px;
+  border: 1px solid var(--np-btn-dark, #5b5b5b);
+  border-radius: 0;
+  background: var(--np-btn-dark, #5b5b5b);
+  color: #fff;
+  font-family: var(--np-serif);
+  font-style: italic;
+  font-size: 16px;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+@media (hover: hover) {
+  .np-sticky-atc__btn:not(:disabled):not(.is-incomplete):hover {
+    background: var(--np-btn-dark-hover, #3d3d3d);
+    border-color: var(--np-btn-dark-hover, #3d3d3d);
+  }
+}
+
+/* Incomplete bundle: still clickable (scrolls to the sidebar), but muted. */
+.np-sticky-atc__btn.is-incomplete {
+  opacity: 0.6;
+}
+
+.np-sticky-atc__btn.is-loading {
+  color: transparent;
+  pointer-events: none;
+}
+
+.np-sticky-atc__btn.is-loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 2px solid rgb(255 255 255 / 35%);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: np-spin 0.7s linear infinite;
+}
+
+@keyframes np-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.np-sticky-atc__btn:focus-visible {
+  outline: 2px solid var(--np-text, #3d3d3d);
+  outline-offset: 2px;
+}
+
+/* Keep the page's last content (footer) reachable above the bar. */
+html.np-sticky-atc-open body {
+  padding-bottom: 72px;
+}
+
+@media screen and (max-width: 749px) {
+  .np-sticky-atc__inner {
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .np-sticky-atc__thumb {
+    width: 36px;
+    height: 36px;
+  }
+
+  .np-sticky-atc__info {
+    gap: 2px 10px;
+    font-size: 12px;
+  }
+
+  .np-sticky-atc__btn {
+    flex: 1 1 100%;
+    min-width: 0;
+    font-size: 15px;
+  }
+
+  html.np-sticky-atc-open body {
+    padding-bottom: 120px;
+  }
+}

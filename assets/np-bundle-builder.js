@@ -621,6 +621,141 @@
   };
 
   /* ------------------------------------------------------------------ */
+  /* 4. Sticky "Add bundle to cart" bar                                  */
+  /* ------------------------------------------------------------------ */
+
+  // Mirrors Presidio's sidebar (selected items, total, button state) in a bar
+  // fixed to the bottom of the screen. Shown only when at least one item is
+  // selected, the bundle section is on screen and the sidebar button is not.
+  function StickyBar(root, app) {
+    this.root = root;
+    this.app = app;
+    this.bar = root.querySelector('[data-np-sticky-atc]');
+    if (!this.bar) return;
+    this.thumbs = this.bar.querySelector('[data-np-sticky-thumbs]');
+    this.count = this.bar.querySelector('[data-np-sticky-count]');
+    this.compare = this.bar.querySelector('[data-np-sticky-compare]');
+    this.total = this.bar.querySelector('[data-np-sticky-total]');
+    this.pill = this.bar.querySelector('[data-np-sticky-pill]');
+    this.btn = this.bar.querySelector('[data-np-sticky-btn]');
+    this.itemsLabel = root.getAttribute('data-label-items') || '';
+    this.sectionInView = false;
+    this.sidebarBtnInView = true;
+    this.watched = null;
+    this.thumbKey = '';
+    root.classList.add('np-bundle--sticky-atc');
+
+    var self = this;
+    if ('IntersectionObserver' in window) {
+      this.sectionObserver = new IntersectionObserver(function (entries) {
+        self.sectionInView = entries[entries.length - 1].isIntersecting;
+        self.toggle();
+      });
+      this.sectionObserver.observe(root);
+      this.buttonObserver = new IntersectionObserver(function (entries) {
+        self.sidebarBtnInView = entries[entries.length - 1].isIntersecting;
+        self.toggle();
+      });
+    }
+
+    this.btn.addEventListener('click', function () {
+      var source = self.sourceButton();
+      if (!source) return;
+      if (source.disabled) {
+        // Bundle not complete yet: take the shopper to the sidebar.
+        var aside = self.app.querySelector('.pre-bundle-aside');
+        if (aside) aside.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      self.btn.classList.add('is-loading');
+      self.btn.disabled = true;
+      source.click();
+    });
+  }
+
+  StickyBar.prototype.sourceButton = function () {
+    return this.app.querySelector('.pre-bundle-widget .pre-bundle-button');
+  };
+
+  StickyBar.prototype.update = function () {
+    if (!this.bar) return;
+    var app = this.app;
+
+    // (Re)watch the sidebar button container; Presidio may re-render it.
+    var container = app.querySelector('.pre-bundle-button-container');
+    if (container !== this.watched && this.buttonObserver) {
+      if (this.watched) this.buttonObserver.unobserve(this.watched);
+      if (container) this.buttonObserver.observe(container);
+      this.watched = container;
+    }
+
+    var imgs = app.querySelectorAll('.pre-bundle-placeholder__filled .pre-product-inline__image img');
+    this.itemCount = imgs.length;
+
+    var key = Array.prototype.map.call(imgs, function (img) {
+      return img.getAttribute('data-np-src') || img.getAttribute('src');
+    }).join('|');
+    if (key !== this.thumbKey) {
+      this.thumbKey = key;
+      var thumbs = this.thumbs;
+      thumbs.innerHTML = '';
+      var max = 5;
+      Array.prototype.slice.call(imgs, 0, max).forEach(function (img) {
+        var src = img.getAttribute('data-np-src') || img.getAttribute('src');
+        var thumb = el('img', 'np-sticky-atc__thumb');
+        thumb.src = cdnWidth(src, 120);
+        thumb.alt = '';
+        thumb.width = 44;
+        thumb.height = 44;
+        thumb.loading = 'lazy';
+        thumbs.appendChild(thumb);
+      });
+      if (imgs.length > max) thumbs.appendChild(el('span', 'np-sticky-atc__more', '+' + (imgs.length - max)));
+    }
+
+    setText(this.count, (this.itemsLabel ? this.itemsLabel + ' ' : '') + this.itemCount);
+
+    var totalEl = app.querySelector('.pre-bundle-price-row--total .money');
+    var subtotalEl = app.querySelector('.pre-bundle-price-row--subtotal .money');
+    var savingsRow = app.querySelector('.pre-bundle-price-row--savings');
+    var hasSavings = !!(savingsRow && savingsRow.classList.contains('pre-is-visible'));
+    setText(this.total, totalEl ? totalEl.textContent.trim() : '');
+    setText(this.compare, subtotalEl ? subtotalEl.textContent.trim() : '');
+    this.compare.hidden = !hasSavings;
+    var pillSource = savingsRow && savingsRow.querySelector('.np-pill');
+    setText(this.pill, pillSource ? pillSource.textContent : '');
+    this.pill.hidden = !hasSavings || !pillSource;
+
+    var source = this.sourceButton();
+    if (source) {
+      var label = source.querySelector('.pre-bundle-button-text');
+      setText(this.btn, (label || source).textContent.trim());
+      var loading = source.classList.contains('pre-loading');
+      this.btn.classList.toggle('is-loading', loading);
+      this.btn.disabled = loading;
+      this.btn.classList.toggle('is-incomplete', source.disabled);
+      this.btn.setAttribute('aria-disabled', source.disabled ? 'true' : 'false');
+    }
+
+    this.toggle();
+  };
+
+  StickyBar.prototype.toggle = function () {
+    if (!this.bar) return;
+    var show = this.itemCount > 0 && this.sectionInView && !this.sidebarBtnInView;
+    if (show === this.bar.classList.contains('is-visible')) return;
+    this.bar.classList.toggle('is-visible', show);
+    this.bar.setAttribute('aria-hidden', show ? 'false' : 'true');
+    if (show) {
+      this.bar.removeAttribute('inert');
+    } else {
+      this.bar.setAttribute('inert', '');
+    }
+    document.documentElement.classList.toggle('np-sticky-atc-open', show);
+  };
+
+
+  /* ------------------------------------------------------------------ */
   /* Init                                                                */
   /* ------------------------------------------------------------------ */
 
@@ -650,6 +785,8 @@
       new QuickView(root, app, meta, config);
     }
 
+    var stickyBar = root.getAttribute('data-sticky-atc') === 'true' ? new StickyBar(root, app) : null;
+
     // Show every product on one page (no pagination). Presidio treats a
     // non-positive products_per_page as "all"; updateStyleSettings() is the
     // element's own API (used by its admin live preview) and keeps selections.
@@ -678,6 +815,7 @@
       placeGridBanners(app, gridBanners);
       applyViewMore(app, viewMore);
       decorateSidebar(app, opts);
+      if (stickyBar) stickyBar.update();
       root.classList.toggle('np-bundle--ready', !!app.querySelector('.pre-bundle-container'));
     };
     var schedule = function () {

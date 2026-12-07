@@ -46,6 +46,7 @@
   data-show-all="{{ section.settings.show_all_products }}"
   data-view-more-step="{{ section.settings.view_more_step }}"
   data-view-more-label="{{ section.settings.view_more_label | escape }}"
+  data-sticky-atc="{{ section.settings.sticky_atc }}"
 >
   <div class="np-bundle__top">
     {%- for block in section.blocks -%}
@@ -191,6 +192,28 @@
       {%- endfor -%}
     }
   </script>
+
+  {%- if section.settings.sticky_atc -%}
+    {%- comment -%}
+      Sticky "Add bundle to cart" bar (desktop + mobile). Filled and shown by
+      JS once items are selected and the sidebar button is off screen; its
+      button clicks Presidio's own button.
+    {%- endcomment -%}
+    <div class="np-sticky-atc" data-np-sticky-atc role="region" aria-label="{{ section.settings.sticky_atc_aria | escape }}" aria-hidden="true" inert>
+      <div class="np-sticky-atc__inner">
+        <div class="np-sticky-atc__thumbs" data-np-sticky-thumbs aria-hidden="true"></div>
+        <div class="np-sticky-atc__info">
+          <span class="np-sticky-atc__count" data-np-sticky-count></span>
+          <span class="np-sticky-atc__prices">
+            <s class="np-sticky-atc__compare" data-np-sticky-compare hidden></s>
+            <span class="np-sticky-atc__total" data-np-sticky-total></span>
+            <span class="np-pill" data-np-sticky-pill hidden></span>
+          </span>
+        </div>
+        <button type="button" class="np-sticky-atc__btn" data-np-sticky-btn></button>
+      </div>
+    </div>
+  {%- endif -%}
 
   {%- if section.settings.enable_quick_view -%}
     <dialog class="np-qv" data-np-qv aria-labelledby="NpQvTitle-{{ section.id }}">
@@ -372,6 +395,19 @@
       "id": "open_cart_after_add",
       "label": "Open cart drawer after adding the bundle",
       "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_atc",
+      "label": "Sticky \"Add bundle to cart\" bar",
+      "info": "Desktop + mobile. Appears at the bottom of the screen once items are selected and the sidebar button is scrolled out of view.",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "sticky_atc_aria",
+      "label": "Sticky bar accessible name",
+      "default": "Your bundle"
     },
     {
       "type": "header",
