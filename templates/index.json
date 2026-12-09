@@ -42,6 +42,7 @@
         },
         "full_banner_zRD388": {
           "type": "full_banner",
+          "disabled": true,
           "settings": {
             "image": "shopify://shop_images/Banner_Free_Socks_Desktop_1.png",
             "image_mobile": "shopify://shop_images/Banner_Free_Socks_Mobile_1.png",
