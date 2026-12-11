@@ -68,11 +68,22 @@
         aria-label="{{ fsa_badge_label | escape }}. {{ fsa_cta_label | escape }}"
       >
         {%- if settings.fsa_badge_image != blank -%}
+          {%- comment -%}
+            SVG uploads have no stored dimensions, so image_tag can't output width/height and the
+            badge pushed the product info down once it loaded (CLS). Reserve the space with an
+            aspect ratio; the fallback matches the current badge artwork (viewBox 436 x 90).
+          {%- endcomment -%}
+          {%- assign fsa_badge_style = settings.fsa_badge_image.aspect_ratio
+            | default: 4.844
+            | prepend: 'aspect-ratio: '
+            | append: ';'
+          -%}
           {{
             settings.fsa_badge_image
             | image_url: width: 480
             | image_tag:
-              loading: 'lazy',
+              loading: 'eager',
+              style: fsa_badge_style,
               class: 'fsa-badge__image',
               widths: '160, 240, 320, 480',
               sizes: '160px',

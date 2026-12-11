@@ -1,5 +1,12 @@
-{{ 'component-slideshow.css' | asset_url | stylesheet_tag }}
-{{ 'component-slider.css' | asset_url | stylesheet_tag }}
+{%- comment -%}
+  Inlined instead of two render-blocking <link>s: the announcement slideshow sits at the very top of
+  every page, so its layout CSS must be there on first paint, and inlining saves the round trips.
+  Because this runs on every page, other sections load these two files without blocking render.
+{%- endcomment -%}
+<style>
+  {{ 'component-slideshow.css' | inline_asset_content }}
+  {{ 'component-slider.css' | inline_asset_content }}
+</style>
 
 {%- liquid
   assign social_icons = true

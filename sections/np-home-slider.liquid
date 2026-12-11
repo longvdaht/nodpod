@@ -25,6 +25,15 @@
         --np-height-mobile: {{ section.settings.mobile_height | default: 500 }}px;
     }
 
+    /* Core Swiper layout, inline so slides sit side by side before the async swiper CSS arrives
+       (it is no longer render-blocking in theme.liquid); same values as swiper-bundle.css */
+    #np-home-slider-{{ section.id }} .swiper { position: relative; overflow: hidden; z-index: 1; }
+    #np-home-slider-{{ section.id }} .swiper-wrapper {
+        position: relative; display: flex; width: 100%; height: 100%;
+        box-sizing: content-box; transform: translate3d(0px, 0, 0); z-index: 1;
+    }
+    #np-home-slider-{{ section.id }} .swiper-slide { position: relative; flex-shrink: 0; }
+
     #np-home-slider-{{ section.id }} .np-swiper { width: 100vw; }
     #np-home-slider-{{ section.id }} .np-slide { width: 100vw; height: var(--np-height-desktop) !important; }
     #np-home-slider-{{ section.id }} .np-frame { display:flex; width:100%; height:100%; }
@@ -39,6 +48,14 @@
         background-size: cover; background-position: center; background-repeat:no-repeat;
         cursor: pointer;
     }
+
+    /* slide images: same look as background-size: cover, but responsive <img> */
+    #np-home-slider-{{ section.id }} .np-bg-media,
+    #np-home-slider-{{ section.id }} .np-bg-media__img {
+        position:absolute; inset:0; z-index:0;
+        display:block; width:100%; height:100%;
+    }
+    #np-home-slider-{{ section.id }} .np-bg-media__img { object-fit:cover; object-position:center; }
 
     /* placeholders */
     #np-home-slider-{{ section.id }} .np-ph {
@@ -160,19 +177,6 @@
           {% endif %}
         {% endif %}
 
-        /* Mobile image swap for full slide */
-        {% if block.type == 'full_banner' %}
-          {% if block.settings.image_mobile != blank %}
-            #np-home-slider-{{ section.id }} .swiper-slide[data-block-id="{{ block.id }}"] .np-full{
-              background-image:url('{{ block.settings.image_mobile | image_url }}') !important;
-            }
-          {% elsif block.settings.image != blank %}
-            #np-home-slider-{{ section.id }} .swiper-slide[data-block-id="{{ block.id }}"] .np-full{
-              background-image:url('{{ block.settings.image | image_url }}') !important;
-            }
-          {% endif %}
-        {% endif %}
-
         /* Per-slide mobile overlay position overrides (wins via !important) */
         {% assign m = block.settings.overlay_position_mobile %}
         {% if m and m != 'same_as_desktop' %}
@@ -210,8 +214,6 @@
         {% case block.type %}
           {% when 'full_banner' %}
             {% liquid
-              assign bg = block.settings.image | image_url
-
               assign overlay_class = 'np-pos-mc np-align-center'
               case block.settings.overlay_position
                 when 'top_left'
@@ -269,14 +271,17 @@
               <div class="np-frame">
                 <div
                   class="np-full"
-                  {% if bg != blank %}
-                    style="background-image:url('{{ bg }}');"
-                  {% endif %}
                   {% if block.settings.url != blank %}
                     data-link-url="{{ block.settings.url }}"
                   {% endif %}
                 >
-                  {% if bg == blank %}
+                  {% if block.settings.image != blank %}
+                    {% render 'np-slider-media',
+                      image: block.settings.image,
+                      image_mobile: block.settings.image_mobile,
+                      priority: forloop.first
+                    %}
+                  {% else %}
                     <div class="np-ph">{{ 'hero-apparel-1' | placeholder_svg_tag }}</div>
                   {% endif %}
 
@@ -336,8 +341,8 @@
 
           {% when 'split_banner' %}
             {% liquid
-              assign left_image = block.settings.image | image_url
-              assign right_image = block.settings.image2 | image_url
+              assign left_image = block.settings.image
+              assign right_image = block.settings.image2
               assign pos = block.settings.text_position
 
               assign overlay_class = 'np-pos-mc np-align-center'
@@ -398,14 +403,17 @@
                 <!-- LEFT HALF -->
                 <div
                   class="np-half left"
-                  {% if left_image != blank %}
-                    style="background-image:url('{{ left_image }}');"
-                  {% endif %}
                   {% if block.settings.url != blank %}
                     data-link-url="{{ block.settings.url }}"
                   {% endif %}
                 >
-                  {% if left_image == blank %}
+                  {% if left_image != blank %}
+                    {% render 'np-slider-media',
+                      image: left_image,
+                      sizes: '(max-width: 989px) 100vw, 50vw',
+                      priority: forloop.first
+                    %}
+                  {% else %}
                     <div class="np-ph">{{ 'hero-apparel-1' | placeholder_svg_tag }}</div>
                   {% endif %}
                   {% if pos == 'left' %}
@@ -465,14 +473,17 @@
                 <!-- RIGHT HALF -->
                 <div
                   class="np-half right"
-                  {% if right_image != blank %}
-                    style="background-image:url('{{ right_image }}');"
-                  {% endif %}
                   {% if block.settings.url != blank %}
                     data-link-url="{{ block.settings.url }}"
                   {% endif %}
                 >
-                  {% if right_image == blank %}
+                  {% if right_image != blank %}
+                    {% render 'np-slider-media',
+                      image: right_image,
+                      sizes: '(max-width: 989px) 100vw, 50vw',
+                      priority: forloop.first
+                    %}
+                  {% else %}
                     <div class="np-ph">{{ 'hero-apparel-2' | placeholder_svg_tag }}</div>
                   {% endif %}
                   {% if pos == 'right' %}
@@ -577,7 +588,7 @@
           const link = document.createElement('link');
           link.id = cssId;
           link.rel = 'stylesheet';
-          link.href = 'https://cdnjs.cloudflare.com/ajax/libs/Swiper/11.0.5/swiper-bundle.min.css';
+          link.href = 'https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.css';
           link.onload = resolve;
           link.onerror = resolve; // fail-soft
           document.head.appendChild(link);
@@ -591,7 +602,7 @@
           }
           const s = document.createElement('script');
           s.id = jsId;
-          s.src = 'https://cdnjs.cloudflare.com/ajax/libs/Swiper/11.0.5/swiper-bundle.min.js';
+          s.src = 'https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.js';
           s.defer = true;
           s.onload = resolve;
           document.head.appendChild(s);
@@ -615,13 +626,18 @@
         const loop = root.dataset.loop === 'true';
         const showPagination = root.dataset.showPagination === 'true';
 
-        el.__npSwiper = new Swiper(el, {
+        const options = {
           loop: loop,
           slidesPerView: 1,
           spaceBetween: 0,
           autoplay: autoplay ? { delay: autoplayDelay, disableOnInteraction: false } : false,
-          pagination: showPagination ? { el: root.querySelector('.swiper-pagination'), clickable: true } : undefined,
-        });
+        };
+        // Only pass pagination when it is shown: `pagination: undefined` makes Swiper throw
+        // ("reading 'el'") and the slider never initialises.
+        const paginationEl = root.querySelector('.swiper-pagination');
+        if (showPagination && paginationEl) options.pagination = { el: paginationEl, clickable: true };
+
+        el.__npSwiper = new Swiper(el, options);
 
         makeSlidesClickable(root);
         stopPropagationOnLinks(root);
@@ -631,11 +647,26 @@
         loadSwiperAssets().then(initSlider);
       }
 
+      // Off-screen slides start lazy so they don't compete with the first (LCP) image.
+      // Once the page has loaded, fetch them so autoplay never shows an empty slide.
+      // Halves hidden on mobile (offsetParent === null) are skipped.
+      function warmSlideImages() {
+        root.querySelectorAll('.np-bg-media__img[loading="lazy"]').forEach(function (img) {
+          if (img.offsetParent !== null) img.loading = 'eager';
+        });
+      }
+
       // Storefront
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', boot, { once: true });
       } else {
         boot();
+      }
+
+      if (document.readyState === 'complete') {
+        warmSlideImages();
+      } else {
+        window.addEventListener('load', warmSlideImages, { once: true });
       }
 
       // Theme Editor

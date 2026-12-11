@@ -1,18 +1,21 @@
-@import url("https://use.typekit.net/bmj6unp.css");
+/* Adobe Fonts (use.typekit.net/bmj6unp.css) is linked in theme.liquid <head> */
 
 @font-face {
     font-family: "Golden-Batch";
     src: url("https://cdn.shopify.com/s/files/1/0253/2982/7939/files/Golden_Batch_ttf.ttf?v=1737516237");
+    font-display: swap;
 }
 
 @font-face {
     font-family: "The-Seasons";
     src: url("https://cdn.shopify.com/s/files/1/0253/2982/7939/files/Fontspring-DEMO-theseasons-reg.otf?v=1743920646");
+    font-display: swap;
 }
 
 @font-face {
     font-family: "Cowboy";
     src: url("https://cdn.shopify.com/s/files/1/0253/2982/7939/files/COWBOY.otf?v=1756311882");
+    font-display: swap;
 }
 
 :root {
@@ -1056,4 +1059,18 @@ article.article-template {
     padding: 10px 30px !important;
     font-size: 18px !important;
     letter-spacing: 0 !important;
+}
+/* Inline SVG icons (snippets/np-icon.liquid) - same box as the Font Awesome 7 icons they replace */
+.np-icon {
+    display: inline-block;
+    width: 1.25em;
+    line-height: 1;
+    text-align: center;
+    font-style: normal;
+}
+.np-icon svg {
+    display: inline-block;
+    height: 1em;
+    overflow: visible;
+    vertical-align: -0.125em;
 }

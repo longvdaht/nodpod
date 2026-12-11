@@ -1286,15 +1286,10 @@
     }
 
     /* ---------- Tippy boot ---------- */
+    // Popper + Tippy load on demand through window.npLoadTippy (layout/theme.liquid): once per page,
+    // queued callbacks, no retry after a failure.
     function ensureTippy(cb) {
-      if (window.tippy) return cb && cb();
-      var s = document.createElement('script');
-      s.src = 'https://unpkg.com/tippy.js@6/dist/tippy-bundle.umd.min.js';
-      s.async = true;
-      s.onload = function () {
-        cb && cb();
-      };
-      document.head.appendChild(s);
+      if (window.npLoadTippy) window.npLoadTippy(cb);
     }
 
     function initTippyFor(container) {
@@ -1386,6 +1381,11 @@
       });
     }
 
+    // One named callback, so the load queue holds it once however often the observer fires
+    function bindAllTippy() {
+      document.querySelectorAll('.product-card-wrapper').forEach(initTippyFor);
+    }
+
     // Init existing cards
     document.querySelectorAll('.product-card-wrapper').forEach(initCard);
 
@@ -1400,18 +1400,14 @@
           n.querySelectorAll && n.querySelectorAll('.product-card-wrapper').forEach(initCard);
           // If swatches are injected into existing cards, (re)bind tippy for them
           if (n.querySelectorAll) {
-            ensureTippy(function () {
-              document.querySelectorAll('.product-card-wrapper').forEach(initTippyFor);
-            });
+            ensureTippy(bindAllTippy);
           }
         });
       });
     }).observe(document.documentElement, { childList: true, subtree: true });
 
     // If tippy loads after DOM ready, bind once globally
-    ensureTippy(function () {
-      document.querySelectorAll('.product-card-wrapper').forEach(initTippyFor);
-    });
+    ensureTippy(bindAllTippy);
   })();
 </script>
 {%- endunless -%}

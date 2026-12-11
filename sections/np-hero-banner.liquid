@@ -298,17 +298,35 @@
             {% if block.settings.imgClickable and section.settings.url != blank -%}
               <a href="{{ section.settings.url }}" class="no-style" tabindex="-1">
             {%- endif %}
+            {%- liquid
+              # Hero banners near the top of the page are the LCP image: load them first.
+              assign hero_loading = 'lazy'
+              assign hero_fetchpriority = 'auto'
+              if section.index == nil or section.index <= 2
+                assign hero_loading = 'eager'
+                assign hero_fetchpriority = 'high'
+              endif
+            -%}
             <picture>
               {% if imgMobile %}
                 <source
-                  srcset="{{ imgMobile | image_url: width: 970 }} 1x, {{ imgMobile | image_url: width: 1280 }} 2x"
+                  srcset="
+                    {{ imgMobile | image_url: width: 375 }} 375w,
+                    {{ imgMobile | image_url: width: 550 }} 550w,
+                    {{ imgMobile | image_url: width: 750 }} 750w,
+                    {{ imgMobile | image_url: width: 1000 }} 1000w,
+                    {{ imgMobile | image_url: width: 1300 }} 1300w
+                  "
+                  sizes="100vw"
                   media="(max-width:777px)"
+                  width="{{ imgMobile.width }}"
+                  height="{{ imgMobile.height }}"
                 >
               {% endif %}
               {% if imgDesktop %}
                 <img
-                  width="100%"
-                  height="auto"
+                  width="{{ imgDesktop.width }}"
+                  height="{{ imgDesktop.height }}"
                   src="{{ imgDesktop | image_url: width: 1500 }}"
                   srcset="
                     {{ imgDesktop | image_url: width: 750 }} 750w,
@@ -322,7 +340,8 @@
                   "
                   sizes="100vw"
                   alt="{{ section.settings.title | escape }}"
-                  loading="eager"
+                  loading="{{ hero_loading }}"
+                  fetchpriority="{{ hero_fetchpriority }}"
                 >
               {% else %}
                 {{ 'lifestyle-1' | placeholder_svg_tag: 'svg-placeholder' }}

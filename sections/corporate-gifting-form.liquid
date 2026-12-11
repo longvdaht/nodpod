@@ -32,7 +32,7 @@
       data-fid-shipping="{{ section.settings.fid_shipping }}"
     >
       <p class="cgf-success" role="status" hidden>
-        <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+        {% render 'np-icon', name: 'circle-check' %}
         {{ section.settings.success_title | default: 'Thank you, your request has been sent!' }}
         {%- if section.settings.success_subtext != blank -%}
           <span>{{ section.settings.success_subtext }}</span>

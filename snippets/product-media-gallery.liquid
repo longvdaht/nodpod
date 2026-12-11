@@ -33,6 +33,15 @@
     assign hide_mobile_slider = true
   endif
 
+  # The gallery script in sections/main-product.liquid replaces the slides with the selected variant's
+  # custom.variant_images. Render those slides here with the same markup, so the first image (the LCP)
+  # is in the initial HTML with fetchpriority=high instead of being injected by JS after DOMContentLoaded
+  assign np_variant = product.selected_or_first_available_variant
+  assign np_variant_images = np_variant.metafields.custom.variant_images.value
+  if np_variant_images == blank
+    assign np_variant_images = np_variant.metafields.custom.variant_images
+  endif
+
   if section.settings.media_size == 'large'
     assign media_width = 0.65
   elsif section.settings.media_size == 'medium'
@@ -43,7 +52,7 @@
 -%}
 
 <div
-  class="media-gallery{% if section.settings.enable_sticky_info %} product__column-sticky{% endif %}"
+  class="media-gallery{% if section.settings.enable_sticky_info %} product__column-sticky{% endif %}{% if np_variant_images != blank %} np-rail{% endif %}"
   role="region"
   aria-label="{{ 'products.product.media.gallery_viewer' | t }}"
   data-desktop-layout="{{ section.settings.gallery_layout }}"
@@ -58,7 +67,53 @@
     <ul
       class="gallery-slider product__media-list contains-media grid grid--peek list-unstyled slider slider--mobile"
       role="list"
+      {% if np_variant_images != blank %}data-np-variant="{{ np_variant.id }}"{% endif %}
     >
+      {%- if np_variant_images != blank -%}
+        {%- comment -%} Same markup as rebuild() in sections/main-product.liquid; keep them in sync {%- endcomment -%}
+        {%- for f in np_variant_images -%}
+          {%- liquid
+            assign np_media_id = section.id | append: '-v' | append: np_variant.id | append: '-' | append: forloop.index0
+            if forloop.first
+              assign np_loading = 'eager'
+              assign np_priority = 'high'
+            else
+              assign np_loading = 'lazy'
+              assign np_priority = 'auto'
+            endif
+          -%}
+          <li
+            id="Slide-{{ np_media_id }}"
+            class="product__media-item grid__item slider__slide{% if forloop.first %} is-active{% endif %}"
+            data-media-id="{{ np_media_id }}"
+            data-media-position="{{ forloop.index }}"
+          >
+            {%- assign np_alt = f.alt | default: np_variant.title -%}
+            {%- assign np_ratio = f.aspect_ratio | default: 1.0 -%}
+            <div class="product-media-container media" style="aspect-ratio:{{ np_ratio }}">
+              <img
+                src="{{ f | image_url: width: 2048 }}"
+                srcset="
+                  {{- f | image_url: width: 375 }} 375w,
+                  {{ f | image_url: width: 550 }} 550w,
+                  {{ f | image_url: width: 750 }} 750w,
+                  {{ f | image_url: width: 1100 }} 1100w,
+                  {{ f | image_url: width: 1500 }} 1500w,
+                  {{ f | image_url: width: 2048 }} 2048w
+                "
+                sizes="(min-width: 990px) 55vw, 100vw"
+                width="2048"
+                height="{{ 2048 | divided_by: np_ratio | round }}"
+                alt="{{ np_alt | escape }}"
+                loading="{{ np_loading }}"
+                fetchpriority="{{ np_priority }}"
+                class="global-media-settings"
+                data-media-id="{{ np_media_id }}"
+              >
+            </div>
+          </li>
+        {%- endfor -%}
+      {%- else -%}
       {%- if product.selected_or_first_available_variant.featured_media != null -%}
         {%- assign featured_media = product.selected_or_first_available_variant.featured_media -%}
         <li
@@ -122,6 +177,7 @@
           </li>
         {%- endunless -%}
       {%- endfor -%}
+      {%- endif -%}
     </ul>
     <div class="slider-buttons quick-add-hidden{% if hide_mobile_slider %} small-hide{% endif %}">
       <button

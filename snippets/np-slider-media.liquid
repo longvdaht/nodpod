@@ -1,0 +1,54 @@
+{% comment %}
+  Responsive cover image for np-home-slider slides.
+  Replaces the old CSS background-image so the browser can pick a size from srcset,
+  discover the LCP image from the HTML, and prioritise or lazy-load it.
+
+  Accepts:
+  - image: {Object} Desktop image. Required.
+  - image_mobile: {Object} Image for screens <= 989px. Optional.
+  - sizes: {String} sizes attribute for the desktop image. Default: '100vw'.
+  - priority: {Boolean} true for the first slide (eager + fetchpriority high), otherwise lazy.
+
+  Usage:
+  {% render 'np-slider-media', image: block.settings.image, image_mobile: block.settings.image_mobile, priority: forloop.first %}
+{% endcomment %}
+
+{%- liquid
+  assign media_sizes = sizes | default: '100vw'
+  assign media_loading = 'lazy'
+  assign media_fetchpriority = 'auto'
+  if priority
+    assign media_loading = 'eager'
+    assign media_fetchpriority = 'high'
+  endif
+-%}
+
+<picture class="np-bg-media">
+  {%- if image_mobile != blank -%}
+    {%- liquid
+      assign mobile_widths = '375,550,750,1000,1300' | split: ','
+      assign mobile_srcset = ''
+      for w in mobile_widths
+        assign width = w | plus: 0
+        if width <= image_mobile.width or forloop.first
+          assign entry = image_mobile | image_url: width: width | append: ' ' | append: width | append: 'w'
+          if mobile_srcset != ''
+            assign mobile_srcset = mobile_srcset | append: ', '
+          endif
+          assign mobile_srcset = mobile_srcset | append: entry
+        endif
+      endfor
+    -%}
+    <source media="(max-width: 989px)" sizes="100vw" srcset="{{ mobile_srcset }}">
+  {%- endif -%}
+  {{
+    image
+    | image_url: width: 3000
+    | image_tag:
+      widths: '750, 1100, 1500, 1920, 2400, 3000',
+      sizes: media_sizes,
+      loading: media_loading,
+      fetchpriority: media_fetchpriority,
+      class: 'np-bg-media__img'
+  }}
+</picture>
