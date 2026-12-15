@@ -32,12 +32,14 @@
 @media screen and (min-width: 750px) {
   .np-bundle {
     grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
-    grid-template-rows: auto auto auto 1fr;
+    /* The 1fr row takes the height of the product list, so the sidebar's area
+       runs next to all of it: room for the sticky sidebar to travel. Sidebar
+       banners sit in the last row, where the sticky sidebar stops. */
+    grid-template-rows: auto 1fr auto;
     grid-template-areas:
       'top     divider aside'
       'content .       aside'
-      'content .       side'
-      'content .       .';
+      'content .       side';
     column-gap: 28px;
   }
 }
@@ -597,10 +599,49 @@
   text-align: center;
 }
 
+/* Tablet + desktop: the sidebar stays in view while the products scroll.
+   --header-height is set by the theme's sticky header (sections/header.liquid). */
 @media screen and (min-width: 750px) {
-  /* Side banners sit under the sidebar, so it can't be sticky. */
-  .np-bundle .pre-bundle-widget {
-    position: static;
+  .np-bundle {
+    --np-sticky-top: calc(var(--header-height, 90px) + 20px);
+  }
+
+  /* The aside fills its grid area (as tall as the products) and the widget
+     sticks inside it. Don't make the aside itself sticky: Chrome limits a
+     sticky grid item by the whole grid, so it would cover the side banners. */
+  .np-bundle pre-mix-and-match .pre-bundle-aside {
+    align-self: stretch;
+  }
+
+  /* Never taller than the screen: when many items are selected only the tiles
+     scroll, so the total and the button stay visible. */
+  .np-bundle pre-mix-and-match .pre-bundle-widget {
+    position: sticky;
+    top: var(--np-sticky-top);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - var(--np-sticky-top) - 20px);
+    overflow-y: auto;
+  }
+
+  .np-bundle .pre-bundle-widget > * {
+    flex: 0 0 auto;
+  }
+
+  .np-bundle .pre-bundle-widget > .pre-bundle-placeholders {
+    flex: 0 1 auto;
+    grid-auto-rows: max-content; /* keep tiles square instead of squeezing rows */
+    min-height: 110px;
+    max-width: 75vh;
+    margin: 0 auto 24px;
+    padding-bottom: 2px; /* scroll clipping rounds down and would cut the border */
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .np-bundle .pre-bundle-widget > .pre-bundle-price,
+  .np-bundle .pre-bundle-widget > .pre-bundle-button-container {
+    width: 100%;
   }
 }
 
@@ -651,9 +692,11 @@
   aspect-ratio: 1;
 }
 
+/* !important: Presidio re-shows the line with a stronger :not(:last-child)
+   selector, and it would add scrollable height below the tiles. */
 .np-bundle .pre-bundle-placeholder__line,
 .np-bundle .pre-bundle-placeholder__dot {
-  display: none;
+  display: none !important;
 }
 
 .np-bundle .pre-bundle-placeholder__inner {

@@ -333,6 +333,14 @@
     var count = widget.querySelectorAll('.pre-bundle-placeholder__filled .pre-product-inline').length;
     setText(itemsRow.querySelector('.np-summary__count'), String(count));
 
+    // The tiles scroll inside the sticky sidebar once they don't fit: bring the
+    // item that was just added into view.
+    var tiles = widget.querySelector('.pre-bundle-placeholders');
+    if (tiles && count > (parseInt(tiles.getAttribute('data-np-count'), 10) || 0)) {
+      tiles.scrollTop = tiles.scrollHeight;
+    }
+    if (tiles) tiles.setAttribute('data-np-count', String(count));
+
     upscaleTileImages(widget);
 
     if (savingsRow && opts.pill && !savingsRow.querySelector('.np-pill')) {
