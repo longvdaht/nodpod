@@ -1,5 +1,5 @@
 {{ 'section-multicolumn.css' | asset_url | stylesheet_tag }}
-{{ 'component-slider.css' | asset_url | stylesheet_tag }}
+<link rel="stylesheet" href="{{ 'component-slider.css' | asset_url }}" media="print" onload="this.media='all'">
 
 {%- style -%}
   #shopify-section-{{ section.id }} .section-{{ section.id }}-padding {

@@ -961,8 +961,10 @@
       );
     })();
 
-    if (window.tippy) {
-      tippy('.color-swatch-pdp', {
+    // Tippy is no longer loaded render-blocking in theme.liquid; load it here, only on this page.
+    // tippy-bundle includes Popper and the default tooltip CSS.
+    function initSwatchTooltips() {
+      window.tippy('.color-swatch-pdp', {
         content(reference) {
           return reference.getAttribute('data-tippy-content') || '';
         },
@@ -972,5 +974,8 @@
         delay: [50, 0],
       });
     }
+
+    // Popper + Tippy load once per page through window.npLoadTippy (layout/theme.liquid).
+    if (window.npLoadTippy) window.npLoadTippy(initSwatchTooltips);
   })();
 </script>

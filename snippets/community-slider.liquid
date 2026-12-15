@@ -1,6 +1,3 @@
-{%- # Swiper Panorama -%}
-<script src="{{ 'effect-panorama.js' | asset_url }}"></script>
-
 <div class="community-slider-wrapper">
   <div class="swiper mySwiper">
     <div class="swiper-wrapper">
@@ -10,7 +7,7 @@
         </div>
         <div class="community-slider-column">
           <a class="community-slider-partner" href="https://thearttherapyproject.org/" target="_blank">
-            The Art Therapy Project <span class="community-slider-link"><i class="fa-solid fa-arrow-right"></i></span>
+            The Art Therapy Project <span class="community-slider-link">{% render 'np-icon', name: 'arrow-right' %}</span>
           </a>
           <p class="section-main-text">
             The Art Therapy Project is a nonprofit providing group art therapy in a safe inclusive space for people in need of mental health services. Clients feel connected and inspired while exploring their personal journeys, increasing their self-awareness, and improving their quality of life.
@@ -23,7 +20,7 @@
         </div>  
         <div class="community-slider-column">
           <a class="community-slider-partner" href="https://thearttherapyproject.org/" target="_blank">
-            To Write Love on Her Arms <span class="community-slider-link"><i class="fa-solid fa-arrow-right"></i></span>
+            To Write Love on Her Arms <span class="community-slider-link">{% render 'np-icon', name: 'arrow-right' %}</span>
           </a>
           <p class="section-main-text">
             To Write Love on Her Arms (TWLOHA) is a non-profit movement dedicated to providing hope, help, and support to individuals struggling with depression, addiction, self-injury, and thoughts of suicide. With a mission to encourage, inform, and inspire. TWLOHA aims to present hope and empower individuals to seek treatment and recovery.
@@ -36,7 +33,7 @@
         </div>
         <div class="community-slider-column">
           <a class="community-slider-partner" href="https://www.thetrevorproject.org/" target="_blank">
-            The Trevor Project <span class="community-slider-link"><i class="fa-solid fa-arrow-right"></i></span>
+            The Trevor Project <span class="community-slider-link">{% render 'np-icon', name: 'arrow-right' %}</span>
           </a>
           <p class="section-main-text">
             The Trevor Project is the leading suicide prevention and crisis intervention nonprofit organization for LGBTQ+ young people. They provide information & support to LGBTQ+ young people 24/7, all year round.
@@ -49,6 +46,15 @@
 </div>
 
 <style>
+  /* Core Swiper layout, inline so slides sit side by side before the async swiper CSS arrives
+     (it is no longer render-blocking in theme.liquid); same values as swiper-bundle.css */
+  .community-slider-wrapper .swiper { position: relative; overflow: hidden; z-index: 1; }
+  .community-slider-wrapper .swiper-wrapper {
+    position: relative; display: flex; width: 100%; height: 100%;
+    box-sizing: content-box; transform: translate3d(0px, 0, 0); z-index: 1;
+  }
+  .community-slider-wrapper .swiper-slide { position: relative; flex-shrink: 0; }
+
   .swiper {
     width: 100%;
     height: 100%;
@@ -111,18 +117,42 @@
 </style>
 
 <script>
-  var swiper = new Swiper(".mySwiper", {
-    loop: true,
-    pagination: {
-      el: ".swiper-pagination"
-    },
-  });
+  (function () {
+    // Swiper is no longer loaded render-blocking in theme.liquid; load it here, only on this page.
+    // Same ids and files as np-home-slider, so it is never fetched twice.
+    function loadSwiper(done) {
+      if (!document.getElementById('np-swiper-css')) {
+        var link = document.createElement('link');
+        link.id = 'np-swiper-css';
+        link.rel = 'stylesheet';
+        link.href = 'https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.css';
+        document.head.appendChild(link);
+      }
+      if (window.Swiper) return done();
+      var existing = document.getElementById('np-swiper-js');
+      if (existing) return existing.addEventListener('load', done, { once: true });
+      var s = document.createElement('script');
+      s.id = 'np-swiper-js';
+      s.src = 'https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.js';
+      s.onload = done;
+      document.head.appendChild(s);
+    }
 
-  document.querySelectorAll(".community-slider-wrapper .community-slider-link").forEach(function (el) {
-    el.addEventListener("click", function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      swiper.slideNext();
+    loadSwiper(function () {
+      var swiper = new Swiper(".mySwiper", {
+        loop: true,
+        pagination: {
+          el: ".swiper-pagination"
+        },
+      });
+
+      document.querySelectorAll(".community-slider-wrapper .community-slider-link").forEach(function (el) {
+        el.addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          swiper.slideNext();
+        });
+      });
     });
-  });
+  })();
 </script>

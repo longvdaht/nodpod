@@ -77,9 +77,14 @@
     display:none;
     opacity:0;
     position: absolute;
+    {%- comment -%}
+      Was left: 0 + width: 100vw. The containing block is .header (page-width, centered) and 100vw
+      includes the scrollbar, so the panel ran past the right edge and the page scrolled sideways.
+      Now it fits .header; open() in the script below stretches it to the viewport's visible width.
+    {%- endcomment -%}
     left: 0px;
     top: calc(var(--header-height) - 2px);
-    width: 100vw;
+    width: 100%;
     z-index: -1;
     padding:30px;
     background:#EBEAE6;
@@ -431,6 +436,14 @@
 </{{ header_tag }}>
 
 {%- if settings.cart_type == 'notification' -%}
+  {%- comment -%}
+    component-cart-notification.css loads async, so until it arrives the hidden popup sat in the
+    page flow (~200px under the header) and every page jumped up once it loaded (CLS).
+    Same values as that file; .cart-notification.active there still wins when it opens.
+  {%- endcomment -%}
+  <style>
+    .cart-notification { position: absolute; visibility: hidden; }
+  </style>
   {%- render 'cart-notification',
     color_scheme: section.settings.color_scheme,
     desktop_menu_type: section.settings.menu_type_desktop
@@ -601,9 +614,19 @@
         const menu = wrapper.querySelector('.megamenu-area');
         if (!menu) return;
 
+        // Full-bleed panel without horizontal overflow: shift it left by its containing block's
+        // offset and size it to the viewport minus the scrollbar (clientWidth), not 100vw
+        function fitToViewport() {
+          const container = menu.offsetParent;
+          if (!container) return;
+          menu.style.left = `${-container.getBoundingClientRect().left}px`;
+          menu.style.width = `${document.documentElement.clientWidth}px`;
+        }
+
         function open() {
           link && link.classList.add('active');
           menu.style.display = 'flex';
+          fitToViewport();
           requestAnimationFrame(() => { menu.style.opacity = '1'; });
         }
         function close() {

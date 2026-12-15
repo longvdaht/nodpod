@@ -21,6 +21,10 @@
 {%- liquid
   assign product_form_id = 'product-form-' | append: section.id
   
+  # Currently selected values, used to work out sold-out state per combination
+  assign selected_option1 = product.options_with_values[0].selected_value
+  assign selected_option2 = product.options_with_values[1].selected_value
+
   # Build list of visible option values based on variant visibility
   assign visible_values = ''
   
@@ -108,7 +112,16 @@
           elsif option.position == 3 and variant.option3 == value
             assign variant_matches = true
           endif
-          
+
+          # A value is only available together with the options picked before it
+          # (e.g. size 2X within the selected color), not with any other color.
+          if option.position > 1 and variant.option1 != selected_option1
+            assign variant_matches = false
+          endif
+          if option.position > 2 and variant.option2 != selected_option2
+            assign variant_matches = false
+          endif
+
           if variant_matches and variant.available
             assign option_available = true
             break
