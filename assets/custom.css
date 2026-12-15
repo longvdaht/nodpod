@@ -1074,3 +1074,9 @@ article.article-template {
     overflow: visible;
     vertical-align: -0.125em;
 }
+
+/* UpCart drawer: after adding an upsell the footer can hold two checkout buttons (one hidden), and
+   the Captain app inserts its "Shipping protection" block before each. Show only the first. */
+.upcart-checkout-button-container > .ship-insurance ~ .ship-insurance {
+  display: none !important;
+}
