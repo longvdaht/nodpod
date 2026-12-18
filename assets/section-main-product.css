@@ -367,6 +367,11 @@ a.product__text {
   max-width: 44rem;
 }
 
+.product-form__gift-card-alt {
+  max-width: 100%;
+  margin-bottom: 1rem;
+}
+
 .product--no-media .product__info-container > modal-opener {
   display: block;
   text-align: center;

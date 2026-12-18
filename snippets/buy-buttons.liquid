@@ -99,6 +99,38 @@
         </div>
       {%- endform -%}
     </product-form>
+
+    {%- liquid
+      assign gift_card_alt_product = settings.gift_card_alt_product
+      if gift_card_alt_product == blank
+        assign gift_card_alt_product = all_products['rise-ai-giftcard-1']
+      endif
+
+      assign gift_card_alt_enabled = false
+      if settings.gift_card_alt_enable and gift_card_alt_product != blank and gift_card_alt_product.id != product.id
+        unless product.gift_card?
+          assign gift_card_alt_enabled = true
+        endunless
+      endif
+
+      assign gift_card_alt_hidden = true
+      assign gift_card_alt_variant = product.selected_or_first_available_variant
+      if gift_card_alt_variant != null
+        if gift_card_alt_variant.available == false or quantity_rule_soldout
+          assign gift_card_alt_hidden = false
+        endif
+      endif
+    -%}
+    {%- if gift_card_alt_enabled -%}
+      <div
+        id="GiftCardAlt-{{ section_id }}"
+        class="product-form__gift-card-alt{% if gift_card_alt_hidden %} hidden{% endif %}"
+      >
+        <a href="{{ gift_card_alt_product.url }}" class="button button--secondary button--full-width">
+          {{- settings.gift_card_alt_label | escape -}}
+        </a>
+      </div>
+    {%- endif -%}
   {%- else -%}
     <div class="product-form">
       <div class="product-form__buttons form">

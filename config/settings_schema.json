@@ -1567,5 +1567,32 @@
         "info": "Leave blank to hide the button."
       }
     ]
+  },
+  {
+    "name": "Gift card on sold-out products",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Shows a button linking to the gift card when the selected variant is sold out."
+      },
+      {
+        "type": "checkbox",
+        "id": "gift_card_alt_enable",
+        "label": "Show button",
+        "default": true
+      },
+      {
+        "type": "product",
+        "id": "gift_card_alt_product",
+        "label": "Gift card product",
+        "info": "Leave blank to use the current gift card (rise-ai-giftcard-1)."
+      },
+      {
+        "type": "text",
+        "id": "gift_card_alt_label",
+        "label": "Button label",
+        "default": "Send a Gift Card instead"
+      }
+    ]
   }
 ]
