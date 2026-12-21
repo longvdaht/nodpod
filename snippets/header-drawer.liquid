@@ -320,6 +320,9 @@
 
 <style>
   /* === Nodpod drawer (scoped) === */
+  /* Keeps the absolutely positioned review labels (Yotpo .sr-only) inside this scroller.
+     Without it they overflow .menu-drawer, which then scrolls too and shows a blank area. */
+  .menu-drawer__navigation-container { position: relative; overscroll-behavior: contain; }
   .nodpod-mobnav { padding: 1.2rem; }
   .nodpod-mobnav .mobnav-top {
     display:flex; align-items:center; justify-content:space-between; margin-bottom: 1rem;

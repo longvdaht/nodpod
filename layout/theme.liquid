@@ -15,6 +15,28 @@
       <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
     {%- endunless -%}
 
+    {%- comment -%} Poppins 300 + 400 are the most used weights (body text); fetch them early {%- endcomment -%}
+    {%- if settings.type_body_font.family == 'Poppins' -%}
+      {%- assign poppins_300 = settings.type_body_font | font_modify: 'weight', '300' -%}
+      {%- assign poppins_400 = settings.type_body_font | font_modify: 'weight', '400' -%}
+      {% comment %}theme-check-disable AssetPreload{% endcomment %}
+      {%- if poppins_300 -%}
+        <link rel="preload" as="font" href="{{ poppins_300 | font_url }}" type="font/woff2" crossorigin>
+      {%- endif -%}
+      {%- if poppins_400 -%}
+        <link rel="preload" as="font" href="{{ poppins_400 | font_url }}" type="font/woff2" crossorigin>
+      {%- endif -%}
+      {% comment %}theme-check-enable AssetPreload{% endcomment %}
+    {%- endif -%}
+
+    {%- comment -%}
+      Adobe Fonts (Larken, Poppins). Was an @import at the top of custom.css, so the browser only
+      found it after custom.css downloaded; linked here it loads in parallel. Font files are CORS.
+    {%- endcomment -%}
+    <link rel="preconnect" href="https://use.typekit.net" crossorigin>
+    <link rel="preconnect" href="https://p.typekit.net" crossorigin>
+    <link rel="stylesheet" href="https://use.typekit.net/bmj6unp.css">
+
     <title>
       {{ page_title }}
       {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
@@ -27,7 +49,10 @@
     {% endif %}
 
     {% render 'meta-tags' %}
-    {% render 'intelligems-script' %}
+    {%- comment -%}
+      Intelligems is loaded by its app embed (Theme settings > App embeds), which outputs the same
+      window._template data and bundle.js. The theme copy (snippets/intelligems-script) loaded it twice.
+    {%- endcomment -%}
 
     <script src="{{ 'constants.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'pubsub.js' | asset_url }}" defer="defer"></script>
@@ -57,6 +82,26 @@
       {{ body_font_italic | font_face: font_display: 'swap' }}
       {{ body_font_bold_italic | font_face: font_display: 'swap' }}
       {{ settings.type_header_font | font_face: font_display: 'swap' }}
+
+      {%- comment -%}
+        Poppins from Shopify's font CDN (Theme settings > Typography > Body = Poppins), under the
+        family name "poppins" that custom.css and the sections use. These rules come after the
+        Adobe Fonts link, so they replace the kit's Poppins faces; the kit only serves Larken now.
+        Each weight/style is downloaded only if the page uses it.
+      {%- endcomment -%}
+      {%- if settings.type_body_font.family == 'Poppins' -%}
+        {%- for step in (1..9) -%}
+          {%- assign poppins_weight = step | times: 100 | append: '' -%}
+          {%- assign poppins_face = settings.type_body_font | font_modify: 'weight', poppins_weight -%}
+          {%- if poppins_face -%}
+            @font-face { font-family: "poppins"; src: url("{{ poppins_face | font_url }}") format("woff2"); font-weight: {{ poppins_weight }}; font-style: normal; font-display: swap; }
+            {%- assign poppins_italic = poppins_face | font_modify: 'style', 'italic' -%}
+            {%- if poppins_italic -%}
+              @font-face { font-family: "poppins"; src: url("{{ poppins_italic | font_url }}") format("woff2"); font-weight: {{ poppins_weight }}; font-style: italic; font-display: swap; }
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
 
       {% for scheme in settings.color_schemes -%}
         {% assign scheme_classes = scheme_classes | append: ', .color-' | append: scheme.id %}
@@ -238,10 +283,16 @@
         height: 100%;
       }
 
+      {%- comment -%}
+        Was `display: grid; grid-template-rows: auto auto 1fr auto`, which assumes two header-group
+        sections so <main> lands in the 1fr row. This store has three (marquee, announcement bar,
+        header), so the header section got the 1fr row and stretched to fill the screen while the page
+        was still short, then snapped back as content loaded (large CLS). A flex column where only
+        <main> grows keeps the footer at the bottom of short pages whatever the section count.
+      {%- endcomment -%}
       body {
-        display: grid;
-        grid-template-rows: auto auto 1fr auto;
-        grid-template-columns: 100%;
+        display: flex;
+        flex-direction: column;
         min-height: 100%;
         margin: 0;
         font-size: 1.5rem;
@@ -252,6 +303,10 @@
         font-weight: var(--font-body-weight);
       }
 
+      #MainContent {
+        flex-grow: 1;
+      }
+
       @media screen and (min-width: 750px) {
         body {
           font-size: 1.6rem;
@@ -259,8 +314,38 @@
       }
     {% endstyle %}
 
-    {{ 'base.css' | asset_url | stylesheet_tag }}
-    {{ 'custom.css' | asset_url | stylesheet_tag }}
+    {%- comment -%}
+      Critical CSS: the above-the-fold rules of base.css + custom.css for this template are inlined
+      (snippets/critical-css-*.liquid), and the full files load without blocking render. Cascade order
+      is unchanged: the <link>s keep their position, so custom.css still overrides base.css.
+      Templates without a critical file, and the theme editor, keep the render-blocking stylesheets.
+    {%- endcomment -%}
+    {%- capture critical_css -%}
+      {%- unless request.design_mode -%}
+        {%- case template.name -%}
+          {%- when 'index' -%}{%- render 'critical-css-index' -%}
+          {%- when 'collection' -%}{%- render 'critical-css-collection' -%}
+          {%- when 'product' -%}{%- render 'critical-css-product' -%}
+          {%- when 'page' -%}{%- render 'critical-css-page' -%}
+          {%- when 'cart' -%}{%- render 'critical-css-cart' -%}
+          {%- when 'search' -%}{%- render 'critical-css-search' -%}
+          {%- when 'blog' -%}{%- render 'critical-css-blog' -%}
+        {%- endcase -%}
+      {%- endunless -%}
+    {%- endcapture -%}
+
+    {%- if critical_css != blank -%}
+      <style data-critical-css>{{ critical_css }}</style>
+      <link rel="preload" as="style" href="{{ 'base.css' | asset_url }}" onload="this.onload=null;this.rel='stylesheet'">
+      <link rel="preload" as="style" href="{{ 'custom.css' | asset_url }}" onload="this.onload=null;this.rel='stylesheet'">
+      <noscript>
+        {{ 'base.css' | asset_url | stylesheet_tag }}
+        {{ 'custom.css' | asset_url | stylesheet_tag }}
+      </noscript>
+    {%- else -%}
+      {{ 'base.css' | asset_url | stylesheet_tag }}
+      {{ 'custom.css' | asset_url | stylesheet_tag }}
+    {%- endif -%}
     <link rel="stylesheet" href="{{ 'component-cart-items.css' | asset_url }}" media="print" onload="this.media='all'">
 
     {%- if settings.cart_type == 'drawer' -%}
@@ -271,40 +356,66 @@
       {{ 'component-discounts.css' | asset_url | stylesheet_tag }}
     {%- endif -%}
 
-    <link rel="stylesheet" href="https://unpkg.com/tippy.js@6/dist/tippy.css">
-    <link rel="stylesheet" href="https://unpkg.com/tippy.js@6/dist/border.css">
+    {%- comment -%}
+      Tippy/Popper and Swiper used to load here, render-blocking, on every page. They now load
+      only where used: tippy via window.npLoadTippy below (card-product, bundle-selector,
+      collection templates), Swiper in np-home-slider / community-slider. Font Awesome was
+      replaced by inline SVGs (snippets/np-icon.liquid).
+    {%- endcomment -%}
+    <script>
+      // Loads Popper then Tippy once per page, on first use, and runs queued callbacks.
+      // Never retries after a failure: callers run from a MutationObserver, so a retry per call loops.
+      (function () {
+        var state = 'idle';
+        var queue = [];
+        function load(src, onload, onerror) {
+          var s = document.createElement('script');
+          s.src = src;
+          s.async = true;
+          s.onload = onload;
+          s.onerror = onerror;
+          document.head.appendChild(s);
+        }
+        window.npLoadTippy = function (cb) {
+          if (window.tippy) return cb && cb();
+          if (cb && queue.indexOf(cb) === -1) queue.push(cb);
+          if (state !== 'idle') return;
+          state = 'loading';
+          var fail = function () {
+            state = 'failed';
+            queue = [];
+          };
+          var loadTippy = function () {
+            load('https://unpkg.com/tippy.js@6.3.7/dist/tippy-bundle.umd.min.js', function () {
+              state = 'done';
+              var q = queue;
+              queue = [];
+              if (window.tippy) q.forEach(function (fn) { fn(); });
+            }, fail);
+          };
+          if (window.Popper) loadTippy();
+          else load('https://unpkg.com/@popperjs/core@2.11.8/dist/umd/popper.min.js', loadTippy, fail);
+        };
+      })();
+    </script>
 
-    <script src="https://unpkg.com/@popperjs/core@2"></script>
-    <script src="https://unpkg.com/tippy.js@6"></script>
-
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
-      integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    >
-
-     <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
-    />
-
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-
-    {%- unless settings.type_body_font.system? -%}
-      {% comment %}theme-check-disable AssetPreload{% endcomment %}
-      <link rel="preload" as="font" href="{{ settings.type_body_font | font_url }}" type="font/woff2" crossorigin>
-      {% comment %}theme-check-enable AssetPreload{% endcomment %}
-    {%- endunless -%}
-    {%- unless settings.type_header_font.system? -%}
-      {% comment %}theme-check-disable AssetPreload{% endcomment %}
-      <link rel="preload" as="font" href="{{ settings.type_header_font | font_url }}" type="font/woff2" crossorigin>
-      {% comment %}theme-check-enable AssetPreload{% endcomment %}
-    {%- endunless -%}
+    {%- comment -%}
+      The theme-settings fonts are not preloaded here: body text is Poppins (preloaded near the top
+      of <head>), and headings use Larken from Adobe Fonts via custom.css, so the header-font
+      setting (Assistant) is not used by any text.
+    {%- endcomment -%}
 
     {%- if localization.available_countries.size > 1 or localization.available_languages.size > 1 -%}
-      {{ 'component-localization-form.css' | asset_url | stylesheet_tag: preload: true }}
+      {%- comment -%}
+        Not render-blocking: the country/language selectors are turned off in the announcement bar,
+        header and footer, so nothing above the fold needs this file.
+      {%- endcomment -%}
+      <link
+        rel="stylesheet"
+        href="{{ 'component-localization-form.css' | asset_url }}"
+        media="print"
+        onload="this.media='all'"
+      >
       <script src="{{ 'localization-form.js' | asset_url }}" defer="defer"></script>
     {%- endif -%}
 
