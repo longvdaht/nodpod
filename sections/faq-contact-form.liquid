@@ -6,7 +6,11 @@
   assign uid = section.id
 -%}
 
-<div class="fcf-section">
+{%- comment -%}
+  Direct link: /pages/faq#faq-contact (also #contact-form, #help-center).
+  No id on purpose: the browser would jump instantly; section-faq-contact-form.js scrolls smoothly instead.
+{%- endcomment -%}
+<div class="fcf-section" data-fcf-anchor="faq-contact">
   <div class="fcf-inner">
     {%- if section.settings.header_text != blank or section.settings.subheader_text != blank -%}
       <div class="fcf-header">
